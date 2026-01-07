@@ -1,0 +1,152 @@
+﻿@model MedicalQueueSystem.Web.ViewModels.DoctorPanelViewModel
+
+@{
+    ViewData["Title"] = "Doctor Panel";
+}
+
+<div class="container-fluid mt-4 px-4">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Doctor Panel</h2>
+            <div class="text-muted">
+                Queue: <span class="fw-semibold">@Model.QueueId</span> · Doctor: <span class="fw-semibold">@Model.DoctorId</span>
+            </div>
+        </div>
+
+        <a class="btn btn-outline-secondary" asp-action="Panel" asp-route-queueId="@Model.QueueId" asp-route-doctorId="@Model.DoctorId">
+            Refresh
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-start justify-content-between">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold">Now Serving</div>
+
+                            <div class="display-2 fw-bold text-primary mt-2" style="line-height: 1;">
+                                @(Model.CurrentTicket ?? "-")
+                            </div>
+
+                            <div class="text-muted mt-2">
+                                Status: <span class="fw-semibold">@((Model.CurrentTicketId is null) ? "Idle" : "In Progress")</span>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <span class="badge bg-dark rounded-pill px-3 py-2 fs-6">
+                                Current
+                            </span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <form method="post" asp-action="Finish">
+                        <input type="hidden" name="queueId" value="@Model.QueueId" />
+                        <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+
+                        <button class="btn btn-success btn-lg w-100 rounded-4 fw-bold"
+                                type="submit"
+                                @(Model.CurrentTicketId is null ? "disabled" : "")>
+                            Finish Current Ticket
+                        </button>
+
+                        @if (Model.CurrentTicketId is null)
+                        {
+                            <div class="text-muted small mt-2 text-center">
+                                No ticket is currently being served.
+                            </div>
+                        }
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h4 class="fw-bold mb-0">Waiting List</h4>
+                            <div class="text-muted">Select a ticket and press Accept</div>
+                        </div>
+
+                        <span class="badge bg-primary rounded-pill px-3 py-2 fs-6">
+                            @Model.Waiting.Count waiting
+                        </span>
+                    </div>
+
+                    @if (!Model.Waiting.Any())
+                    {
+                        <div class="alert alert-light border rounded-4 mb-0">
+                            <div class="fw-semibold">No tickets waiting.</div>
+                            <div class="text-muted">When patients generate tickets, they will appear here.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+                            @foreach (var ticket in Model.Waiting)
+                            {
+                                <div class="col-12 col-md-6">
+                                    <div class="border rounded-4 p-3 h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <div class="fs-2 fw-bold text-dark">
+                                                    @ticket.TicketNumber
+                                                </div>
+                                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                                    Waiting
+                                                </span>
+                                            </div>
+
+                                            @if (!string.IsNullOrWhiteSpace(ticket.PatientName))
+                                            {
+                                                <div class="mt-2 text-muted">
+                                                    Patient: <span class="fw-semibold">@ticket.PatientName</span>
+                                                </div>
+                                            }
+
+                                            <div class="mt-2 small text-muted">
+                                                Created: @ticket.CreatedAt.ToLocalTime().ToString("HH:mm")
+                                            </div>
+                                        </div>
+
+                                        <form method="post" asp-action="Accept" class="mt-3">
+                                            <input type="hidden" name="ticketId" value="@ticket.Id" />
+                                            <input type="hidden" name="queueId" value="@Model.QueueId" />
+                                            <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+
+                                            <button class="btn btn-primary btn-lg w-100 rounded-4 fw-bold"
+                                                    type="submit"
+                                                    @(Model.CurrentTicketId is not null ? "disabled" : "")>
+                                                Accept
+                                            </button>
+
+                                            @if (Model.CurrentTicketId is not null)
+                                            {
+                                                <div class="small text-muted mt-2 text-center">
+                                                    Finish current ticket to accept a new one.
+                                                </div>
+                                            }
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

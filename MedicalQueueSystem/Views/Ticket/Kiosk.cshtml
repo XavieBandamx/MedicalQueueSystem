@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Take a Ticket";
+    var queueId = (Guid)ViewBag.QueueId;
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5 text-center">
+            <h1 class="display-4 fw-bold">Take Your Turn</h1>
+            <p class="fs-4 text-muted mt-3">Press the button and get your ticket.</p>
+
+            <form method="post" asp-action="Create" class="mt-4">
+                <input type="hidden" name="queueId" value="@queueId" />
+
+                <div class="mb-3">
+                    <input class="form-control form-control-lg text-center"
+                           name="patientName" placeholder="Your name (optional)" />
+                </div>
+
+                <button class="btn btn-primary btn-lg px-5 py-3 fw-bold rounded-4" type="submit">
+                    Generate Ticket
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

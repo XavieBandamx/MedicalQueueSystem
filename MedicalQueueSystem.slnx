@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="MedicalQueueSystem.BLL/MedicalQueueSystem.BLL.csproj" />
+  <Project Path="MedicalQueueSystem.Common/MedicalQueueSystem.Common.csproj" />
+  <Project Path="MedicalQueueSystem.DAL/MedicalQueueSystem.DAL.csproj" />
+  <Project Path="MedicalQueueSystem.Entity/MedicalQueueSystem.Entity.csproj" />
+  <Project Path="MedicalQueueSystem.IOC/MedicalQueueSystem.IOC.csproj" />
+  <Project Path="MedicalQueueSystem/MedicalQueueSystem.Web.csproj" />
+</Solution>

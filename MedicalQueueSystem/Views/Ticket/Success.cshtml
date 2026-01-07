@@ -1,0 +1,23 @@
+﻿@{
+    ViewData["Title"] = "Your Ticket";
+    var ticket = (string)ViewBag.TicketNumber;
+    var queueId = (Guid)ViewBag.QueueId;
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5 text-center">
+            <h2 class="text-muted">Your turn is</h2>
+            <div class="display-1 fw-bold text-primary mt-3">@ticket</div>
+
+            <p class="fs-4 text-muted mt-4">Please wait until your ticket appears on the screen.</p>
+
+            <a class="btn btn-outline-secondary btn-lg mt-3 rounded-4"
+               asp-controller="Ticket"
+               asp-action="Kiosk"
+               asp-route-queueId="@queueId">
+                Back
+            </a>
+        </div>
+    </div>
+</div>

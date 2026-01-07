@@ -1,0 +1,213 @@
+﻿@model MedicalQueueSystem.Web.ViewModels.QueueDisplayViewModel
+
+@{
+    Layout = null;
+    ViewContext.HttpContext.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, proxy-revalidate";
+    ViewContext.HttpContext.Response.Headers["Pragma"] = "no-cache";
+    ViewContext.HttpContext.Response.Headers["Expires"] = "0";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.QueueName</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #060B12, #0B1528);
+            color: #F8FAFC;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .topbar {
+            padding: 26px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(8px);
+        }
+
+        .title {
+            font-size: 44px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .clock {
+            font-size: 24px;
+            font-weight: 700;
+            color: #CBD5E1;
+        }
+
+        .layout {
+            padding: 36px 40px;
+            height: calc(100vh - 96px);
+        }
+
+        .glass {
+            border-radius: 26px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.04);
+            box-shadow: 0 0 50px rgba(56,189,248,0.10);
+        }
+
+        .now-card {
+            height: 100%;
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .label {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 800;
+            color: #94A3B8;
+            font-size: 18px;
+        }
+
+        .current {
+            margin-top: 16px;
+            font-size: 160px;
+            font-weight: 1000;
+            line-height: 1;
+            color: #38BDF8;
+            text-shadow: 0 0 28px rgba(56,189,248,0.35);
+        }
+
+        .pulse {
+            animation: pulse 0.35s ease-in-out;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(0.97);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .next-card {
+            height: 100%;
+            padding: 28px;
+        }
+
+        .next-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #E2E8F0;
+            margin-bottom: 18px;
+        }
+
+        .next-item {
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.10);
+            background: rgba(255,255,255,0.06);
+            padding: 18px 18px;
+            font-size: 60px;
+            font-weight: 1000;
+            text-align: center;
+            margin-bottom: 14px;
+            color: #F8FAFC;
+        }
+
+        .statusbar {
+            position: fixed;
+            left: 40px;
+            bottom: 18px;
+            color: #94A3B8;
+            font-size: 16px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 99px;
+            margin-right: 10px;
+            background: #22C55E;
+            box-shadow: 0 0 12px rgba(34,197,94,0.6);
+        }
+
+        .muted {
+            color: #94A3B8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="title">@Model.QueueName</div>
+        <div class="clock" id="clock">--:--</div>
+    </div>
+
+    <div class="container-fluid layout">
+        <div class="row g-4 h-100">
+            <div class="col-7 h-100">
+                <div class="glass now-card">
+                    <div class="label">Now Serving</div>
+                    <div class="current" id="currentTicket">@(Model.CurrentTicket ?? "-")</div>
+                </div>
+            </div>
+
+            <div class="col-5 h-100">
+                <div class="glass next-card h-100">
+                    <div class="next-title">Next</div>
+
+                    <div id="nextTickets">
+                        @foreach (var t in Model.NextTickets)
+                        {
+                            <div class="next-item">@t</div>
+                        }
+                    </div>
+
+                    @if (!Model.NextTickets.Any())
+                    {
+                        <div class="muted fs-4 mt-3">No tickets waiting</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="statusbar">
+        <span class="status-dot"></span>
+        Live · <span id="liveStatus">Connecting...</span>
+    </div>
+
+    <script>
+        window.queueId = "@Model.QueueId";
+
+        function updateClock() {
+            const now = new Date();
+            const hh = now.getHours().toString().padStart(2, "0");
+            const mm = now.getMinutes().toString().padStart(2, "0");
+            document.getElementById("clock").innerText = `${hh}:${mm}`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+
+
+    @* IMPORTANTE: cache-busting *@
+    <script src="~/js/screenDisplay.js" asp-append-version="true"></script>
+
+</body>
+</html>
