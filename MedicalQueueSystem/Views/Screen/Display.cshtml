@@ -8,206 +8,236 @@
 }
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@Model.QueueName</title>
+    <title>Pantalla - @Model.QueueName</title>
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" />
 
     <style>
-        body {
-            margin: 0;
-            background: linear-gradient(135deg, #060B12, #0B1528);
-            color: #F8FAFC;
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-            overflow: hidden;
+        :root {
+            --bg-body: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #38bdf8;
+            --accent: #10b981;
+            --text-main: #f8fafc;
         }
 
-        .topbar {
-            padding: 26px 40px;
+        body {
+            margin: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 12vh;
+            padding: 0 4rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            background: rgba(255,255,255,0.03);
-            backdrop-filter: blur(8px);
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
         }
 
-        .title {
-            font-size: 44px;
-            font-weight: 900;
-            letter-spacing: 0.5px;
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
 
-        .clock {
-            font-size: 24px;
-            font-weight: 700;
-            color: #CBD5E1;
+            .logo-area i {
+                font-size: 2.5rem;
+                color: var(--primary);
+            }
+
+            .logo-area h1 {
+                font-size: 2.2rem;
+                font-weight: 800;
+                margin: 0;
+                letter-spacing: -1px;
+            }
+
+        #clock {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
         }
 
-        .layout {
-            padding: 36px 40px;
-            height: calc(100vh - 96px);
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 2rem;
+            padding: 2rem;
+            height: 88vh;
         }
 
-        .glass {
-            border-radius: 26px;
-            border: 1px solid rgba(255,255,255,0.08);
-            background: rgba(255,255,255,0.04);
-            box-shadow: 0 0 50px rgba(56,189,248,0.10);
-        }
-
-        .now-card {
-            height: 100%;
-            padding: 36px;
+        .call-zone {
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-        }
-
-        .label {
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            font-weight: 800;
-            color: #94A3B8;
-            font-size: 18px;
-        }
-
-        .current {
-            margin-top: 16px;
-            font-size: 160px;
-            font-weight: 1000;
-            line-height: 1;
-            color: #38BDF8;
-            text-shadow: 0 0 28px rgba(56,189,248,0.35);
-        }
-
-        .pulse {
-            animation: pulse 0.35s ease-in-out;
-        }
-
-        @@keyframes pulse {
-            0% {
-                transform: scale(0.97);
-                opacity: 0.7;
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .next-card {
-            height: 100%;
-            padding: 28px;
-        }
-
-        .next-title {
-            font-size: 28px;
-            font-weight: 900;
-            color: #E2E8F0;
-            margin-bottom: 18px;
-        }
-
-        .next-item {
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.10);
-            background: rgba(255,255,255,0.06);
-            padding: 18px 18px;
-            font-size: 60px;
-            font-weight: 1000;
+            background: var(--card-bg);
+            border-radius: 4rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+            padding: 2rem;
             text-align: center;
-            margin-bottom: 14px;
-            color: #F8FAFC;
         }
 
-        .statusbar {
-            position: fixed;
-            left: 40px;
-            bottom: 18px;
-            color: #94A3B8;
-            font-size: 16px;
+        .now-label {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 2rem;
+            opacity: 0.8;
         }
 
-        .status-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 99px;
-            margin-right: 10px;
-            background: #22C55E;
-            box-shadow: 0 0 12px rgba(34,197,94,0.6);
+        @* Tamaño ajustado para folios largos *@
+        .now-number {
+            font-size: clamp(5rem, 12vw, 11rem);
+            font-weight: 900;
+            line-height: 1.1;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(56, 189, 248, 0.3);
+            word-break: break-all;
+            letter-spacing: -2px;
+            width: 100%;
         }
 
-        .muted {
-            color: #94A3B8;
+        .waiting-list-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow: hidden;
+        }
+
+        .waiting-header {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+        }
+
+        .waiting-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .waiting-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 2rem;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .waiting-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            word-break: break-all;
+            padding-right: 10px;
+        }
+
+        .status-pill {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .waiting-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .waiting-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
         }
     </style>
 </head>
-
 <body>
 
-    <div class="topbar">
-        <div class="title">@Model.QueueName</div>
-        <div class="clock" id="clock">--:--</div>
-    </div>
-
-    <div class="container-fluid layout">
-        <div class="row g-4 h-100">
-            <div class="col-7 h-100">
-                <div class="glass now-card">
-                    <div class="label">Now Serving</div>
-                    <div class="current" id="currentTicket">@(Model.CurrentTicket ?? "-")</div>
-                </div>
-            </div>
-
-            <div class="col-5 h-100">
-                <div class="glass next-card h-100">
-                    <div class="next-title">Next</div>
-
-                    <div id="nextTickets">
-                        @foreach (var t in Model.NextTickets)
-                        {
-                            <div class="next-item">@t</div>
-                        }
-                    </div>
-
-                    @if (!Model.NextTickets.Any())
-                    {
-                        <div class="muted fs-4 mt-3">No tickets waiting</div>
-                    }
-                </div>
-            </div>
+    <header>
+        <div class="logo-area">
+            <i class="bi bi-activity"></i>
+            <h1>@Model.QueueName</h1>
         </div>
-    </div>
+        <div id="clock">00:00:00 AM</div>
+    </header>
 
-    <div class="statusbar">
-        <span class="status-dot"></span>
-        Live · <span id="liveStatus">Connecting...</span>
-    </div>
+    <main class="main-content">
+        <section class="call-zone">
+            <div class="now-label">Atendiendo</div>
+            <div class="now-number" id="currentTicket">@(Model.CurrentTicket ?? "---")</div>
+        </section>
+
+        <section class="waiting-list-zone">
+            <div class="waiting-header">En espera</div>
+            <div class="waiting-scroll" id="nextTickets">
+                @foreach (var t in Model.NextTickets)
+                {
+                    <div class="waiting-card">
+                        <span class="waiting-number">@t</span>
+                        <span class="status-pill">Fila</span>
+                    </div>
+                }
+
+                @if (!Model.NextTickets.Any())
+                {
+                    <div class="text-center py-5 opacity-25">
+                        <i class="bi bi-clock fs-1"></i>
+                        <p class="mt-2 fw-bold">Sin pendientes</p>
+                    </div>
+                }
+            </div>
+        </section>
+    </main>
 
     <script>
-        window.queueId = "@Model.QueueId";
-
         function updateClock() {
             const now = new Date();
-            const hh = now.getHours().toString().padStart(2, "0");
-            const mm = now.getMinutes().toString().padStart(2, "0");
-            document.getElementById("clock").innerText = `${hh}:${mm}`;
+            let h = now.getHours();
+            const m = now.getMinutes().toString().padStart(2, '0');
+            const s = now.getSeconds().toString().padStart(2, '0');
+            const ampm = h >= 12 ? 'PM' : 'AM';
+
+            h = h % 12;
+            h = h ? h : 12;
+            const hStr = h.toString().padStart(2, '0');
+
+            document.getElementById("clock").innerText = `${hStr}:${m}:${s} ${ampm}`;
         }
-        updateClock();
         setInterval(updateClock, 1000);
+        updateClock();
+
+        window.queueId = "@Model.QueueId";
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
-
-
-    @* IMPORTANTE: cache-busting *@
     <script src="~/js/screenDisplay.js" asp-append-version="true"></script>
-
 </body>
 </html>

@@ -1,149 +1,167 @@
 ﻿@model MedicalQueueSystem.Web.ViewModels.DoctorPanelViewModel
 
 @{
-    ViewData["Title"] = "Doctor Panel";
+    ViewData["Title"] = "Panel de Control Médico";
 }
 
-<div class="container-fluid mt-4 px-4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-    <div class="d-flex align-items-center justify-content-between mb-4">
-        <div>
-            <h2 class="fw-bold mb-0">Doctor Panel</h2>
-            <div class="text-muted">
-                Queue: <span class="fw-semibold">@Model.QueueId</span> · Doctor: <span class="fw-semibold">@Model.DoctorId</span>
+<style>
+    :root {
+        --md-primary: #0284c7;
+        --md-success: #10b981;
+        --md-bg: #f1f5f9;
+        --text-dark: #1e293b;
+    }
+
+    body {
+        background-color: var(--md-bg);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+    }
+
+    .doctor-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .current-ticket-box {
+        background: #ffffff;
+        border-radius: 1.5rem;
+        border: 2px solid var(--md-primary);
+        padding: 2rem;
+        min-height: 280px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+    }
+
+    @* Manejo de folios largos para que no se salgan del cuadro *@
+    .folio-display {
+        font-size: clamp(2rem, 5vw, 4rem);
+        font-weight: 800;
+        color: var(--md-primary);
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        line-height: 1.1;
+        margin: 1rem 0;
+    }
+
+    .waiting-list-scroll {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+
+    .ticket-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        padding: 1.25rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    @* Folio en lista de espera con protección de desborde *@
+    .ticket-folio-sm {
+        font-size: 1.3rem;
+        font-weight: 700;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .patient-info {
+        background: #f8fafc;
+        border-radius: 0.5rem;
+        padding: 0.6rem;
+        font-size: 0.85rem;
+        border-left: 3px solid #cbd5e1;
+        margin-bottom: 1rem;
+    }
+
+    .waiting-list-scroll::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .waiting-list-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="doctor-header shadow-sm">
+    <div class="container-fluid px-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h4 fw-bold mb-0">Panel de Atención</h1>
+                <small class="text-muted fw-bold">ID SALA: @Model.QueueId</small>
             </div>
+            <a class="btn btn-outline-primary btn-sm rounded-pill px-3"
+               asp-action="Panel" asp-route-queueId="@Model.QueueId" asp-route-doctorId="@Model.DoctorId">
+                <i class="bi bi-arrow-clockwise"></i> Refrescar
+            </a>
         </div>
-
-        <a class="btn btn-outline-secondary" asp-action="Panel" asp-route-queueId="@Model.QueueId" asp-route-doctorId="@Model.DoctorId">
-            Refresh
-        </a>
     </div>
+</div>
 
+<div class="container-fluid px-4">
     <div class="row g-4">
 
-        <div class="col-12 col-lg-5">
-            <div class="card shadow-sm border-0 rounded-4 h-100">
-                <div class="card-body p-4">
+        <div class="col-12 col-lg-4">
+            <div class="current-ticket-box shadow-sm">
+                <span class="text-uppercase text-muted small fw-bold">Atendiendo</span>
 
-                    <div class="d-flex align-items-start justify-content-between">
-                        <div>
-                            <div class="text-uppercase text-muted fw-semibold">Now Serving</div>
-
-                            <div class="display-2 fw-bold text-primary mt-2" style="line-height: 1;">
-                                @(Model.CurrentTicket ?? "-")
-                            </div>
-
-                            <div class="text-muted mt-2">
-                                Status: <span class="fw-semibold">@((Model.CurrentTicketId is null) ? "Idle" : "In Progress")</span>
-                            </div>
-                        </div>
-
-                        <div class="text-end">
-                            <span class="badge bg-dark rounded-pill px-3 py-2 fs-6">
-                                Current
-                            </span>
-                        </div>
-                    </div>
-
-                    <hr class="my-4" />
-
-                    <form method="post" asp-action="Finish">
-                        <input type="hidden" name="queueId" value="@Model.QueueId" />
-                        <input type="hidden" name="doctorId" value="@Model.DoctorId" />
-
-                        <button class="btn btn-success btn-lg w-100 rounded-4 fw-bold"
-                                type="submit"
-                                @(Model.CurrentTicketId is null ? "disabled" : "")>
-                            Finish Current Ticket
-                        </button>
-
-                        @if (Model.CurrentTicketId is null)
-                        {
-                            <div class="text-muted small mt-2 text-center">
-                                No ticket is currently being served.
-                            </div>
-                        }
-                    </form>
-
+                <div class="folio-display">
+                    @(Model.CurrentTicket ?? "---")
                 </div>
+
+                <form method="post" asp-action="Finish">
+                    <input type="hidden" name="queueId" value="@Model.QueueId" />
+                    <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+                    <button class="btn btn-success btn-lg w-100 py-3 rounded-3 fw-bold"
+                            type="submit" @(Model.CurrentTicketId == null ? "disabled" : "")>
+                        FINALIZAR
+                    </button>
+                </form>
             </div>
         </div>
 
-        <div class="col-12 col-lg-7">
-            <div class="card shadow-sm border-0 rounded-4">
-                <div class="card-body p-4">
+        <div class="col-12 col-lg-8">
+            <h5 class="fw-bold mb-3">En Espera (@Model.Waiting.Count)</h5>
 
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div>
-                            <h4 class="fw-bold mb-0">Waiting List</h4>
-                            <div class="text-muted">Select a ticket and press Accept</div>
-                        </div>
-
-                        <span class="badge bg-primary rounded-pill px-3 py-2 fs-6">
-                            @Model.Waiting.Count waiting
-                        </span>
-                    </div>
-
-                    @if (!Model.Waiting.Any())
+            <div class="waiting-list-scroll">
+                <div class="row g-3">
+                    @foreach (var ticket in Model.Waiting)
                     {
-                        <div class="alert alert-light border rounded-4 mb-0">
-                            <div class="fw-semibold">No tickets waiting.</div>
-                            <div class="text-muted">When patients generate tickets, they will appear here.</div>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="row g-3">
-                            @foreach (var ticket in Model.Waiting)
-                            {
-                                <div class="col-12 col-md-6">
-                                    <div class="border rounded-4 p-3 h-100 d-flex flex-column justify-content-between">
-                                        <div>
-                                            <div class="d-flex align-items-center justify-content-between">
-                                                <div class="fs-2 fw-bold text-dark">
-                                                    @ticket.TicketNumber
-                                                </div>
-                                                <span class="badge bg-secondary rounded-pill px-3 py-2">
-                                                    Waiting
-                                                </span>
-                                            </div>
-
-                                            @if (!string.IsNullOrWhiteSpace(ticket.PatientName))
-                                            {
-                                                <div class="mt-2 text-muted">
-                                                    Patient: <span class="fw-semibold">@ticket.PatientName</span>
-                                                </div>
-                                            }
-
-                                            <div class="mt-2 small text-muted">
-                                                Created: @ticket.CreatedAt.ToLocalTime().ToString("HH:mm")
-                                            </div>
-                                        </div>
-
-                                        <form method="post" asp-action="Accept" class="mt-3">
-                                            <input type="hidden" name="ticketId" value="@ticket.Id" />
-                                            <input type="hidden" name="queueId" value="@Model.QueueId" />
-                                            <input type="hidden" name="doctorId" value="@Model.DoctorId" />
-
-                                            <button class="btn btn-primary btn-lg w-100 rounded-4 fw-bold"
-                                                    type="submit"
-                                                    @(Model.CurrentTicketId is not null ? "disabled" : "")>
-                                                Accept
-                                            </button>
-
-                                            @if (Model.CurrentTicketId is not null)
-                                            {
-                                                <div class="small text-muted mt-2 text-center">
-                                                    Finish current ticket to accept a new one.
-                                                </div>
-                                            }
-                                        </form>
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="ticket-card shadow-sm">
+                                <div>
+                                    <div class="ticket-folio-sm">@ticket.TicketNumber</div>
+                                    <div class="patient-info text-truncate">
+                                        <i class="bi bi-person text-muted"></i>
+                                        @(string.IsNullOrWhiteSpace(ticket.PatientName) ? "Sin nombre" : ticket.PatientName)
                                     </div>
                                 </div>
-                            }
+
+                                <form method="post" asp-action="Accept">
+                                    <input type="hidden" name="ticketId" value="@ticket.Id" />
+                                    <input type="hidden" name="queueId" value="@Model.QueueId" />
+                                    <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+                                    <button class="btn btn-primary w-100 fw-bold"
+                                            type="submit" @(Model.CurrentTicketId != null ? "disabled" : "")>
+                                        LLAMAR
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     }
-
                 </div>
             </div>
         </div>

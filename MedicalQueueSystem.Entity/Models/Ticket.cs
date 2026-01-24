@@ -1,10 +1,11 @@
-﻿using MedicalQueueSystem.Entity.Base;
-using MedicalQueueSystem.Entity.Enums;
+﻿using MedicalQueueSystem.Entity.Enums;
 
 namespace MedicalQueueSystem.Entity.Models;
 
-public sealed class Ticket : BaseEntity
+public sealed class Ticket
 {
+    public Guid Id { get; set; }
+    public bool IsActive { get; set; } = true;
     public Guid QueueId { get; set; }
 
     public string TicketNumber { get; set; } = string.Empty;

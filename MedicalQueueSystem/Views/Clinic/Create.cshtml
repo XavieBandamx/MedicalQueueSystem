@@ -1,0 +1,83 @@
+﻿@model MedicalQueueSystem.Entity.Models.Clinic
+@{
+    ViewData["Title"] = "Nueva Clínica";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-5">
+                <h2 class="fw-bold mb-4 text-dark">Registrar Consultorio</h2>
+
+                <form asp-controller="Clinic" asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div class="row mb-4 text-center">
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-uppercase text-muted d-block">Logo de la Clínica</label>
+                            <div class="mt-2">
+                                @* Espacio de previsualización *@
+                                <img id="logoPreview" src="~/img/default-clinic.png"
+                                     class="rounded-circle shadow-sm border p-1"
+                                     style="width: 120px; height: 120px; object-fit: cover;"
+                                     onerror="this.src='/img/default-clinic.png';" />
+                            </div>
+                            <div class="mt-3">
+                                <label for="logoInput" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    <i class="bi bi-upload me-2"></i>Seleccionar Imagen
+                                </label>
+                                @* Guardaremos el Base64 en este input oculto para que la BLL lo reciba *@
+                                <input type="hidden" asp-for="LogoUrl" id="logoUrlHidden" />
+                                <input type="file" id="logoInput" class="d-none" accept="image/*" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Nombre</label>
+                            <input asp-for="Name" class="form-control form-control-lg border-2" placeholder="Ej. Clínica Santa Fe" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Teléfono</label>
+                            <input asp-for="Phone" class="form-control form-control-lg border-2" placeholder="Ej. 555-123-4567" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase text-muted">Ubicación</label>
+                        <input asp-for="Location" class="form-control form-control-lg border-2" placeholder="Dirección completa" />
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch p-2 bg-light rounded">
+                            <input asp-for="IsActive" class="form-check-input ms-0 me-2" type="checkbox" checked>
+                            <label class="form-check-label fw-bold">Clínica Activa</label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-controller="Admin" asp-action="Index" class="btn btn-light rounded-pill px-4">Cancelar</a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Guardar Consultorio</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('logoInput').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    @* 1. Mostrar la vista previa *@
+                    document.getElementById('logoPreview').src = e.target.result;
+                    @* 2. Guardar el string Base64 en el input que se va al servidor *@
+                    document.getElementById('logoUrlHidden').value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}

@@ -1,7 +1,12 @@
-﻿using MedicalQueueSystem.BLL.Abstractions;
+﻿using MedicalQueueSystem.BLL.Clinics;
+using MedicalQueueSystem.BLL.Doctors;
 using MedicalQueueSystem.BLL.Exceptions;
+using MedicalQueueSystem.BLL.Queues;
+using MedicalQueueSystem.BLL.Tickets;
+using MedicalQueueSystem.Entity.Models;
 using MedicalQueueSystem.Web.Hubs;
 using MedicalQueueSystem.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 
@@ -13,17 +18,23 @@ public sealed class DoctorController : Controller
     private readonly IQueueService _queueService;
     private readonly IQueueStateService _queueStateService;
     private readonly IHubContext<QueueHub> _hub;
+    private readonly IDoctorService _doctorService;
+    private readonly IClinicService _clinicService;
 
     public DoctorController(
         ITicketService ticketService,
         IQueueService queueService,
         IQueueStateService queueStateService,
-        IHubContext<QueueHub> hub)
+        IHubContext<QueueHub> hub,
+        IDoctorService doctorService,
+        IClinicService clinicService)
     {
         _ticketService = ticketService;
         _queueService = queueService;
         _queueStateService = queueStateService;
         _hub = hub;
+        _doctorService = doctorService;
+        _clinicService = clinicService;
     }
 
     [HttpGet]

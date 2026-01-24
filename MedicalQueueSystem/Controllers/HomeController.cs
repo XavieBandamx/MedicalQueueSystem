@@ -1,35 +1,59 @@
-using MedicalQueueSystem.DAL.Abstractions;
+using MedicalQueueSystem.BLL.Home;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace MedicalQueueSystem.Web.Controllers;
 
+[Authorize(Roles = "Doctor")]
 public sealed class HomeController : Controller
 {
-    private readonly IDbConnectionFactory _connectionFactory;
-    private readonly IQueueRepository _queueRepository;
-    private readonly IDoctorRepository _doctorRepository;
+    private const string NotificationTypeKey = "Notification.Type";
+    private const string NotificationMessageKey = "Notification.Message";
 
-    public HomeController(
-        IDbConnectionFactory connectionFactory,
-        IQueueRepository queueRepository,
-        IDoctorRepository doctorRepository)
+    private readonly IHomeService _homeService;
+
+    public HomeController(IHomeService homeService)
     {
-        _connectionFactory = connectionFactory;
-        _queueRepository = queueRepository;
-        _doctorRepository = doctorRepository;
+        _homeService = homeService;
     }
 
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
-        using var conn = _connectionFactory.CreateConnection();
-        conn.Open();
+        try
+        {
+            var userIdValue = User.FindFirstValue("UserId");
+            if (!Guid.TryParse(userIdValue, out var userId))
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                SetError("Tu sesión no es válida. Inicia sesión de nuevo.");
+                return RedirectToAction("Login", "Account");
+            }
 
-        var queue = await _queueRepository.GetFirstAsync(conn);
-        var doctor = await _doctorRepository.GetFirstAsync(conn);
+            var model = await _homeService.GetDoctorHomeAsync(userId);
+            if (model.Clinic is null)
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                SetError("No tienes una clínica asignada. Contacta al administrador.");
+                return RedirectToAction("Login", "Account");
+            }
 
-        ViewBag.QueueId = queue?.Id;
-        ViewBag.DoctorId = doctor?.Id;
+            return View(model);
+        }
+        catch
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            SetError("No se pudo cargar tu panel. Intenta iniciar sesión de nuevo.");
+            return RedirectToAction("Login", "Account");
+        }
+    }
 
-        return View();
+    private void SetError(string message)
+    {
+        TempData[NotificationTypeKey] = "error";
+        TempData[NotificationMessageKey] = message;
     }
 }

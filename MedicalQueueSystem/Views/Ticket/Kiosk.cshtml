@@ -1,26 +1,124 @@
 ﻿@{
-    ViewData["Title"] = "Take a Ticket";
-    var queueId = (Guid)ViewBag.QueueId;
+    Layout = "_Layout";
+    ViewData["Title"] = "Kiosko de Turnos";
+
+    var queueIdObj = ViewBag.QueueId;
+    var queueId = queueIdObj is Guid id ? id : Guid.Empty;
 }
 
-<div class="container mt-5">
-    <div class="card shadow-lg border-0 rounded-4">
-        <div class="card-body p-5 text-center">
-            <h1 class="display-4 fw-bold">Take Your Turn</h1>
-            <p class="fs-4 text-muted mt-3">Press the button and get your ticket.</p>
+<style>
+    body, html {
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+    }
 
-            <form method="post" asp-action="Create" class="mt-4">
+    .main-wrapper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9 !important;
+        z-index: 9999;
+    }
+
+    .kiosk-card {
+        background: white;
+        width: 90%;
+        max-width: 450px;
+        padding: 3.5rem 2rem;
+        border-radius: 3rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .kiosk-icon {
+        font-size: 4.5rem;
+        color: #0d6efd;
+        margin-bottom: 1rem;
+    }
+
+    .kiosk-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .kiosk-subtitle {
+        font-size: 1.1rem;
+        color: #64748b;
+        margin-bottom: 2.5rem;
+    }
+
+    .kiosk-input {
+        border: 2px solid #e2e8f0 !important;
+        border-radius: 1.25rem !important;
+        padding: 0.9rem !important;
+        font-size: 1.2rem !important;
+        text-align: center;
+        background-color: #f8fafc !important;
+        margin-bottom: 1.5rem;
+    }
+
+        .kiosk-input:focus {
+            border-color: #0d6efd !important;
+            background-color: white !important;
+            outline: none;
+        }
+
+    .btn-kiosk {
+        width: 100%;
+        padding: 1.3rem !important;
+        border-radius: 1.25rem !important;
+        font-size: 1.4rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+    }
+
+    .navbar-modern, footer, nav, .navbar {
+        display: none !important;
+    }
+</style>
+
+<div class="main-wrapper">
+    <div class="kiosk-card">
+        <div class="kiosk-icon">
+            <i class="bi bi-ticket-perforated"></i>
+        </div>
+
+        <h1 class="kiosk-title">Bienvenido</h1>
+        <p class="kiosk-subtitle">Presiona el botón para generar tu turno.</p>
+
+        @if (queueId == Guid.Empty)
+        {
+            <div class="alert alert-danger rounded-4 mb-0">
+                No se pudo cargar la cola. Regresa al panel e intenta de nuevo.
+            </div>
+        }
+        else
+        {
+            @using (Html.BeginForm("Create", "Ticket", new { }, FormMethod.Post, false, new { @class = "m-0" }))
+            {
+                @Html.AntiForgeryToken()
+
                 <input type="hidden" name="queueId" value="@queueId" />
 
-                <div class="mb-3">
-                    <input class="form-control form-control-lg text-center"
-                           name="patientName" placeholder="Your name (optional)" />
-                </div>
+                <input class="form-control kiosk-input"
+                       name="patientName"
+                       placeholder="Tu nombre (opcional)"
+                       autocomplete="off" />
 
-                <button class="btn btn-primary btn-lg px-5 py-3 fw-bold rounded-4" type="submit">
-                    Generate Ticket
+                <button class="btn btn-primary btn-kiosk shadow-lg" type="submit">
+                    GENERAR TURNO
                 </button>
-            </form>
-        </div>
+            }
+        }
     </div>
 </div>

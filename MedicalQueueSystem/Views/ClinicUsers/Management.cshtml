@@ -1,0 +1,282 @@
+﻿@model MedicalQueueSystem.Common.Clinics.ClinicDoctorManagementViewModel
+
+@{
+    ViewData["Title"] = "Asignación de Doctores";
+    var clinic = Model.Clinic;
+    var notificationType = TempData["Notification.Type"]?.ToString();
+    var notificationMessage = TempData["Notification.Message"]?.ToString();
+}
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Admin" asp-action="Index">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item active">Asignación de Doctores</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="d-flex align-items-center">
+                    @if (clinic != null && !string.IsNullOrWhiteSpace(clinic.LogoUrl))
+                    {
+                        <img src="@clinic.LogoUrl"
+                             class="rounded-circle shadow-sm border me-3"
+                             style="width: 56px; height: 56px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle border bg-light d-flex align-items-center justify-content-center me-3"
+                             style="width: 56px; height: 56px;">
+                            <i class="bi bi-building text-muted fs-4"></i>
+                        </div>
+                    }
+
+                    <div>
+                        <h2 class="fw-bold text-dark mb-0">Asignación de Doctores</h2>
+                        <div class="text-muted">
+                            <span class="fw-semibold">@clinic?.Name</span>
+                            <span class="mx-2">•</span>
+                            <span class="small">ID: @clinic?.Id</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    @using (Html.BeginForm("Index", "Admin", new { }, FormMethod.Get, false, new { @class = "m-0" }))
+                    {
+                        <button type="submit" class="btn btn-outline-dark rounded-pill px-4 shadow-sm">
+                            <i class="bi bi-arrow-left me-2"></i>Volver
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0">Doctores Asignados</h5>
+                            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-3 border border-dark border-opacity-25">
+                                @(Model.AssignedDoctors?.Count() ?? 0)
+                            </span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Doctor</th>
+                                        <th class="text-end pe-4">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.AssignedDoctors != null && Model.AssignedDoctors.Any())
+                                    {
+                                        foreach (var user in Model.AssignedDoctors)
+                                        {
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <div class="d-flex align-items-center">
+                                                        @if (!string.IsNullOrWhiteSpace(user.PictureUrl))
+                                                        {
+                                                            <img src="@user.PictureUrl"
+                                                                 class="rounded-circle shadow-sm border me-3"
+                                                                 style="width: 42px; height: 42px; object-fit: cover;" />
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="rounded-circle border bg-light d-flex align-items-center justify-content-center me-3"
+                                                                 style="width: 42px; height: 42px;">
+                                                                <i class="bi bi-person-fill text-muted"></i>
+                                                            </div>
+                                                        }
+
+                                                        <div>
+                                                            <div class="fw-bold">@user.Name @user.LastName</div>
+                                                            <small class="text-muted">@user.Username</small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td class="text-end pe-4">
+                                                    <button type="button"
+                                                            class="btn btn-outline-danger btn-sm rounded-pill px-3 unassign-btn"
+                                                            data-user-id="@user.Id"
+                                                            data-clinic-id="@clinic?.Id">
+                                                        <i class="bi bi-x-circle me-2"></i>Quitar
+                                                    </button>
+
+                                                    @using (Html.BeginForm("Unassign", "ClinicUsers", new { clinicId = clinic?.Id, userId = user.Id }, FormMethod.Post, false, new { id = "unassign-form-" + user.Id, @class = "d-none" }))
+                                                    {
+                                                        @Html.AntiForgeryToken()
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="2" class="text-center py-5 text-muted">
+                                                <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+                                                No hay doctores asignados.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0">Doctores Disponibles</h5>
+                            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-3 border border-dark border-opacity-25">
+                                @(Model.AvailableDoctors?.Count() ?? 0)
+                            </span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Doctor</th>
+                                        <th class="text-end pe-4">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.AvailableDoctors != null && Model.AvailableDoctors.Any())
+                                    {
+                                        foreach (var user in Model.AvailableDoctors)
+                                        {
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <div class="d-flex align-items-center">
+                                                        @if (!string.IsNullOrWhiteSpace(user.PictureUrl))
+                                                        {
+                                                            <img src="@user.PictureUrl"
+                                                                 class="rounded-circle shadow-sm border me-3"
+                                                                 style="width: 42px; height: 42px; object-fit: cover;" />
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="rounded-circle border bg-light d-flex align-items-center justify-content-center me-3"
+                                                                 style="width: 42px; height: 42px;">
+                                                                <i class="bi bi-person-fill text-muted"></i>
+                                                            </div>
+                                                        }
+
+                                                        <div>
+                                                            <div class="fw-bold">@user.Name @user.LastName</div>
+                                                            <small class="text-muted">@user.Username</small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td class="text-end pe-4">
+                                                    <button type="button"
+                                                            class="btn btn-primary btn-sm rounded-pill px-3 assign-btn"
+                                                            data-user-id="@user.Id"
+                                                            data-clinic-id="@clinic?.Id">
+                                                        <i class="bi bi-plus-circle me-2"></i>Asignar
+                                                    </button>
+
+                                                    @using (Html.BeginForm("Assign", "ClinicUsers", new { clinicId = clinic?.Id, userId = user.Id }, FormMethod.Post, false, new { id = "assign-form-" + user.Id, @class = "d-none" }))
+                                                    {
+                                                        @Html.AntiForgeryToken()
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="2" class="text-center py-5 text-muted">
+                                                <i class="bi bi-check2-circle fs-1 d-block mb-2"></i>
+                                                No hay doctores disponibles para asignar.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const assignButtons = document.querySelectorAll('.assign-btn');
+            const unassignButtons = document.querySelectorAll('.unassign-btn');
+
+            assignButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const userId = this.getAttribute('data-user-id');
+
+                    Swal.fire({
+                        title: '¿Asignar Doctor?',
+                        text: 'El doctor quedará vinculado a esta clínica.',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, asignar',
+                        cancelButtonText: 'Cancelar',
+                        customClass: { popup: 'rounded-4' }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('assign-form-' + userId).submit();
+                        }
+                    });
+                });
+            });
+
+            unassignButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const userId = this.getAttribute('data-user-id');
+
+                    Swal.fire({
+                        title: '¿Quitar Doctor?',
+                        text: 'El doctor dejará de estar asignado a esta clínica.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, quitar',
+                        cancelButtonText: 'Cancelar',
+                        confirmButtonColor: '#d33',
+                        customClass: { popup: 'rounded-4' }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('unassign-form-' + userId).submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+    @if (!string.IsNullOrWhiteSpace(notificationType) && !string.IsNullOrWhiteSpace(notificationMessage))
+    {
+        <script>
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2600,
+                timerProgressBar: true,
+                icon: '@notificationType',
+                title: '@notificationMessage',
+                customClass: { popup: 'rounded-4' }
+            });
+        </script>
+    }
+}

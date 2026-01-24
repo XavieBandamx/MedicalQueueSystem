@@ -1,0 +1,211 @@
+﻿@model IEnumerable<MedicalQueueSystem.Entity.Models.User>
+
+@{
+    ViewData["Title"] = "Gestión de Usuarios";
+    var notificationType = TempData["Notification.Type"]?.ToString();
+    var notificationMessage = TempData["Notification.Message"]?.ToString();
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Usuarios del Sistema</h2>
+            <p class="text-muted mb-0">Administra accesos y estado de cuentas.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            @using (Html.BeginForm("Index", "Admin", new { }, FormMethod.Get, false, new { @class = "m-0" }))
+            {
+                <button type="submit" class="btn btn-outline-dark rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-arrow-left me-2"></i>Volver
+                </button>
+            }
+
+            @using (Html.BeginForm("Create", "Users", new { }, FormMethod.Get, false, new { @class = "m-0" }))
+            {
+                <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-person-plus me-2"></i>Nuevo Usuario
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Usuario</th>
+                        <th>Rol</th>
+                        <th>Email</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrWhiteSpace(user.PictureUrl))
+                                        {
+                                            <img src="@user.PictureUrl"
+                                                 class="rounded-circle shadow-sm border me-3"
+                                                 style="width: 42px; height: 42px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle border bg-light d-flex align-items-center justify-content-center me-3"
+                                                 style="width: 42px; height: 42px;">
+                                                <i class="bi bi-person-fill text-muted"></i>
+                                            </div>
+                                        }
+
+                                        <div>
+                                            <div class="fw-bold">@user.Username</div>
+                                            <small class="text-muted">@user.Name @user.LastName</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-3 border border-dark border-opacity-25">
+                                        @user.Role
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-3 border border-dark border-opacity-25">
+                                        @user.Email
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 border border-success border-opacity-25">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 border border-danger border-opacity-25">Inactivo</span>
+                                    }
+                                </td>
+
+                                <td class="text-end pe-4">
+                                    <div class="btn-group shadow-sm border rounded-pill overflow-hidden">
+                                        @using (Html.BeginForm("Edit", "Users", new { id = user.Id }, FormMethod.Get, false, new { @class = "m-0" }))
+                                        {
+                                            <button type="submit" class="btn btn-white btn-sm px-3" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        }
+
+                                        @if (user.IsActive)
+                                        {
+                                            <button type="button" class="btn btn-white btn-sm px-3 border-start text-warning disable-btn" data-id="@user.Id" title="Deshabilitar">
+                                                <i class="bi bi-slash-circle"></i>
+                                            </button>
+                                        }
+
+                                        <button type="button" class="btn btn-white btn-sm px-3 border-start text-danger delete-btn" data-id="@user.Id" title="Eliminar">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    @using (Html.BeginForm("Disable", "Users", new { id = user.Id }, FormMethod.Post, false, new { id = "disable-form-" + user.Id, @class = "d-none" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                    }
+
+                                    @using (Html.BeginForm("Delete", "Users", new { id = user.Id }, FormMethod.Post, false, new { id = "delete-form-" + user.Id, @class = "d-none" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                No hay usuarios registrados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            const disableButtons = document.querySelectorAll('.disable-btn');
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const id = this.getAttribute('data-id');
+
+                    Swal.fire({
+                        title: '¿Eliminar Usuario?',
+                        text: 'Esta acción no se puede deshacer.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        confirmButtonText: 'Sí, eliminar',
+                        cancelButtonText: 'Cancelar',
+                        customClass: { popup: 'rounded-4' }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('delete-form-' + id).submit();
+                        }
+                    });
+                });
+            });
+
+            disableButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const id = this.getAttribute('data-id');
+
+                    Swal.fire({
+                        title: '¿Deshabilitar Usuario?',
+                        text: 'El usuario no podrá iniciar sesión.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#f0ad4e',
+                        confirmButtonText: 'Sí, deshabilitar',
+                        cancelButtonText: 'Cancelar',
+                        customClass: { popup: 'rounded-4' }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('disable-form-' + id).submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+    @if (!string.IsNullOrWhiteSpace(notificationType) && !string.IsNullOrWhiteSpace(notificationMessage))
+    {
+        <script>
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2600,
+                timerProgressBar: true,
+                icon: '@notificationType',
+                title: '@notificationMessage',
+                customClass: { popup: 'rounded-4' }
+            });
+        </script>
+    }
+}

@@ -1,8 +1,7 @@
 ﻿using System.Data;
-using MedicalQueueSystem.DAL.Abstractions;
+using MedicalQueueSystem.DAL.Infrastructure;
 
 namespace MedicalQueueSystem.DAL.Infrastructure;
-
 public sealed class UnitOfWork : IAsyncDisposable
 {
     private readonly IDbConnectionFactory _connectionFactory;

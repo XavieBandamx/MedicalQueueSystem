@@ -1,9 +1,8 @@
 ﻿using System.Data;
-using MedicalQueueSystem.DAL.Abstractions;
+using MedicalQueueSystem.DAL.Infrastructure;
 using Npgsql;
 
 namespace MedicalQueueSystem.DAL.Infrastructure;
-
 public sealed class NpgsqlConnectionFactory : IDbConnectionFactory
 {
     private readonly string _connectionString;

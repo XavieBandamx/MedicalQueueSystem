@@ -7,6 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\MedicalQueueSystem.BLL\MedicalQueueSystem.BLL.csproj" />
+    <ProjectReference Include="..\MedicalQueueSystem.Common\MedicalQueueSystem.Common.csproj" />
     <ProjectReference Include="..\MedicalQueueSystem.IOC\MedicalQueueSystem.IOC.csproj" />
   </ItemGroup>
 

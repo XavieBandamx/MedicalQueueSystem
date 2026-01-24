@@ -1,4 +1,4 @@
-﻿using MedicalQueueSystem.BLL.Abstractions;
+﻿using MedicalQueueSystem.BLL.Queues;
 using MedicalQueueSystem.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 

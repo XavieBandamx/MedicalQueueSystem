@@ -1,23 +1,131 @@
 ﻿@{
-    ViewData["Title"] = "Your Ticket";
+    Layout = "_Layout";
+    ViewData["Title"] = "Tu Turno";
     var ticket = (string)ViewBag.TicketNumber;
     var queueId = (Guid)ViewBag.QueueId;
 }
 
-<div class="container mt-5">
-    <div class="card shadow-lg border-0 rounded-4">
-        <div class="card-body p-5 text-center">
-            <h2 class="text-muted">Your turn is</h2>
-            <div class="display-1 fw-bold text-primary mt-3">@ticket</div>
+<style>
+    body, html {
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+        margin: 0;
+        background: #f1f5f9 !important;
+    }
 
-            <p class="fs-4 text-muted mt-4">Please wait until your ticket appears on the screen.</p>
+    .main-wrapper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
 
-            <a class="btn btn-outline-secondary btn-lg mt-3 rounded-4"
-               asp-controller="Ticket"
-               asp-action="Kiosk"
-               asp-route-queueId="@queueId">
-                Back
-            </a>
+    .ticket-card {
+        background: white;
+        width: 95%;
+        max-width: 700px;
+        border-radius: 4rem;
+        box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.15);
+        position: relative;
+        text-align: center;
+        padding: 4rem 3rem;
+    }
+
+    /* Ajuste para folios largos */
+    .ticket-number {
+        font-size: clamp(4rem, 15vw, 8.5rem);
+        font-weight: 900;
+        color: #0d6efd;
+        line-height: 1;
+        letter-spacing: -2px;
+        margin: 1.5rem 0;
+        word-break: break-all;
+    }
+
+    .brand-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .divider {
+        height: 2px;
+        background-image: linear-gradient(to right, transparent, #e2e8f0, transparent);
+        margin: 2rem 0;
+    }
+
+    .btn-confirm {
+        padding: 1.5rem !important;
+        border-radius: 2rem !important;
+        font-size: 1.6rem !important;
+        font-weight: 800 !important;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    /* Perforaciones laterales para estilo ticket */
+    .punch {
+        position: absolute;
+        top: 50%;
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 50%;
+        transform: translateY(-50%);
+    }
+
+    .punch-l {
+        left: -25px;
+    }
+
+    .punch-r {
+        right: -25px;
+    }
+
+    .navbar-modern, footer, nav {
+        display: none !important;
+    }
+</style>
+
+<div class="main-wrapper">
+    <div class="ticket-card">
+        <div class="punch punch-l"></div>
+        <div class="punch punch-r"></div>
+
+        <div class="brand-section">
+            <i class="bi bi-heart-pulse-fill text-primary fs-3"></i>
+            <span class="fw-bold text-secondary fs-4">MediQueue</span>
         </div>
+
+        <span class="text-muted text-uppercase fw-bold tracking-widest small">Tu número de turno</span>
+
+        @* Aquí el folio ya tiene espacio de sobra *@
+        <h1 class="ticket-number">@ticket</h1>
+
+        <div class="mb-4">
+            <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-4 py-2 fs-6">
+                <i class="bi bi-check-circle-fill me-2"></i>CONFIRMADO
+            </span>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 class="fw-bold text-dark">¡Toma asiento!</h3>
+        <p class="text-muted fs-5 mb-4">Llamaremos a tu turno en las pantallas de la sala.</p>
+
+        <a class="btn btn-primary btn-confirm shadow-lg"
+           asp-controller="Ticket"
+           asp-action="Kiosk"
+           asp-route-queueId="@queueId">
+            ENTENDIDO
+        </a>
     </div>
 </div>

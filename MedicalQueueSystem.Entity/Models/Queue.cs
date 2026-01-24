@@ -1,9 +1,10 @@
-﻿using MedicalQueueSystem.Entity.Base;
+﻿namespace MedicalQueueSystem.Entity.Models;
 
-namespace MedicalQueueSystem.Entity.Models;
-
-public sealed class Queue : BaseEntity
+public sealed class Queue
 {
+    public Guid Id { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public Guid ClinicId { get; set; }
     public Guid ServiceTypeId { get; set; }
 
@@ -11,6 +12,4 @@ public sealed class Queue : BaseEntity
 
     public string Prefix { get; set; } = "A";
     public int CurrentNumber { get; set; }
-
-    public bool IsActive { get; set; }
 }
